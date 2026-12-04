@@ -918,6 +918,35 @@ Q. Rails 5 to Rails 6
 Rails 6 integrates Webpacker as the default JavaScript compiler.
 Rails 6 requires Ruby 2.5.0 or higher
 
+Q. Rails 6 to Rails 7
+
+Ruby: Rails 7.0/7.1 need Ruby 2.7+; Rails 7.2 needs Ruby 3.1+.
+Upgrade Ruby first, then Rails.
+
+Webpacker is no longer the default JS setup.
+Default path: Importmap (no Node) + Hotwire (Turbo + Stimulus).
+For React/Vue/complex JS: jsbundling-rails (esbuild/webpack/rollup) + optional cssbundling-rails.
+Sprockets becomes optional — add sprockets-rails if you still need it.
+
+Zeitwerk only — classic autoloader removed; config.autoloader= gone.
+Hotwire replaces Turbolinks + Rails UJS as the default front-end stack.
+Encrypted Active Record attributes, better multi-DB / async query support.
+Ensure gems and JS packages are Rails 7–compatible.
+
+Q. Rails 7 to Rails 8
+
+Ruby: Rails 8 needs Ruby 3.2+.
+Prefer upgrading via 7.1 → 7.2 → 8.0.
+
+Propshaft replaces Sprockets as the default asset pipeline.
+Solid trio (DB-backed, less need for Redis by default):
+  - Solid Queue  → jobs (Active Job; can replace Sidekiq/Resque for many apps)
+  - Solid Cache  → caching
+  - Solid Cable  → Action Cable pub/sub
+Kamal 2 ships for deploy; Thruster in front of Puma (assets/compression).
+Built-in authentication generator (session-based starter).
+New-app defaults; existing apps don’t have to adopt all of these on upgrade.
+
 
 https://guides.rubyonrails.org/active_record_multiple_databases.html
 
@@ -925,6 +954,19 @@ https://guides.rubyonrails.org/active_record_multiple_databases.html
 # https://www.fastruby.io/blog/the-assets-pipeline-history.html
 
 Asset Pipelines in Rails:
+
+  Timeline (Sprockets first — Webpacker never replaced it):
+  | Era              | Assets (CSS/images/etc.)     | JavaScript                                      |
+  |------------------|------------------------------|-------------------------------------------------|
+  | Rails 3.1–5      | Sprockets (asset pipeline)   | Mostly Sprockets too                            |
+  | Rails 5.1 / 6    | Still Sprockets              | Webpacker added for modern JS (alongside Sprockets) |
+  | Rails 7          | Sprockets optional           | Webpacker out as default → Importmap (or jsbundling) + Hotwire |
+  | Rails 8          | Propshaft replaces Sprockets | Same JS story (importmap / bundlers)            |
+
+  Mental model:
+    Sprockets → Propshaft  = asset pipeline evolution
+    Webpacker → Importmap / jsbundling = JS tooling evolution
+
   What does sprockets or propshaft do -
     Concatenation
     Minification
@@ -952,6 +994,7 @@ Asset Pipelines in Rails:
   TurboFrames
     Internally uses AJAX to fetch HTML
     Instead of reloading whole page only part of page is reloaded
+
 
 
 Propshaft does not follow asset include order while sprocket always load the file in the order you provided

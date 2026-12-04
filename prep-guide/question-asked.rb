@@ -40,7 +40,7 @@ class B < A
 
   class << self
     def runner
-      puts "I am runner in B"
+      puts "I am runner in B another"
       super
     end
   end
